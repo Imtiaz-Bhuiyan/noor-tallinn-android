@@ -2,6 +2,14 @@ plugins { id 'com.android.application' }
 android {
     namespace 'ee.noor.prayer'
     compileSdk 35
+    signingConfigs {
+        debug {
+            storeFile rootProject.file('.signing/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
     defaultConfig {
         applicationId 'ee.noor.prayer'
         minSdk 26
