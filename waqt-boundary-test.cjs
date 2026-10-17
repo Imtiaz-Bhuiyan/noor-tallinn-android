@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {waqtWindow}=require('./app/src/main/assets/waqt');
+const day={timings:{Fajr:'2026-10-17T06:05:00+03:00',Sunrise:'2026-10-17T08:03:00+03:00',Dhuhr:'2026-10-17T13:12:00+03:00',Asr:'2026-10-17T15:29:00+03:00',Maghrib:'2026-10-17T18:09:00+03:00',Isha:'2026-10-17T20:09:00+03:00'}};
+const yesterday={timings:{Isha:'2026-10-16T20:11:00+03:00'}},tomorrow={timings:{Fajr:'2026-10-18T06:07:00+03:00'}};
+const check=(time,name)=>assert.equal(waqtWindow(day,yesterday,tomorrow,Date.parse('2026-10-17T'+time+'+03:00')).name,name);
+check('00:00:00','Isha');check('06:04:59','Isha');check('06:05:00','Fajr');check('08:02:59','Fajr');check('08:03:00','Between prayers');check('13:11:59','Between prayers');check('13:12:00','Dhuhr');check('15:29:00','Asr');check('18:09:00','Maghrib');check('20:09:00','Isha');check('23:59:59','Isha');
+assert.equal(waqtWindow(null,yesterday,tomorrow,Date.now()),null);
+const fajr=waqtWindow(day,yesterday,tomorrow,Date.parse(day.timings.Fajr));assert.equal(fajr.end,Date.parse(day.timings.Sunrise));assert.equal(fajr.theme,'fajr');
+const dstDay={timings:{Fajr:'2026-10-25T05:30:00+02:00',Sunrise:'2026-10-25T07:30:00+02:00',Dhuhr:'2026-10-25T12:00:00+02:00',Asr:'2026-10-25T14:00:00+02:00',Maghrib:'2026-10-25T17:00:00+02:00',Isha:'2026-10-25T19:00:00+02:00'}};
+const dstPrev={timings:{Isha:'2026-10-24T20:00:00+03:00'}};
+const dstNext={timings:{Fajr:'2026-10-26T05:32:00+02:00'}};
+const dst=waqtWindow(dstDay,dstPrev,dstNext,Date.parse('2026-10-25T03:15:00+02:00'));assert.equal(dst.name,'Isha');assert.equal(dst.end-dst.start,10.5*60*60*1000);
+console.log('PASS: 11 boundary checks, sunrise gap, pre-midnight and post-midnight Isha, missing data, dawn theme, DST duration. Fixture times are synthetic, not validated Tallinn predictions.');
