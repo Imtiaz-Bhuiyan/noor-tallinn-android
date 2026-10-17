@@ -1,5 +1,9 @@
 # Noor for Android 0.3.0
 
+[Download Noor 0.3.0 APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39056103541/artifacts/12109497871)
+
+[Android 15 device-test results](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39055681660/artifacts/12109372253)
+
 ## This update
 
 - Four routed pages: Home (waqt, timetable, salah and journey), Adhans, Alarms and Settings. Phone bottom navigation and tablet sidebar.
@@ -18,7 +22,7 @@ Requirements: JDK 17, Android SDK platform 35, Gradle 8.11.1, and internet acces
 
 1. Open this folder in Android Studio. Use JDK 17 and install SDK 35.
 2. Use a local Gradle 8.11.1 installation, or generate a wrapper with `gradle wrapper --gradle-version 8.11.1`.
-3. Run `gradle :app:assembleDebug` (or `./gradlew :app:assembleDebug` after generating the wrapper).
+3. For local development, create `.signing/debug.keystore` first with `keytool -genkeypair -keystore .signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Noor Development"` (create the `.signing` directory first). Cloud builds generate or restore this file automatically. Run `gradle :app:assembleDebug` (or `./gradlew :app:assembleDebug` after generating the wrapper).
 4. Find the APK at `app/build/outputs/apk/debug/app-debug.apk`.
 5. Copy the APK to both devices, allow installation for the app used to open it, and install it.
 
@@ -53,7 +57,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 
 ## Required validation before relying on it
 
-- Completed: Android compile and lint, plus 11 countdown boundary checks including sunrise, midnight and DST (synthetic timing fixtures).
+- Completed: Android compile and lint, JavaScript syntax, 11 countdown boundary checks (synthetic fixtures), and two Android 15 emulator instrumentation tests covering the four-page navigation, widget layout inflation, actual 15-second background alarm delivery, alarm screen and Stop action. Samsung launcher widget placement and notification behavior still require testing on physical devices.
 - Compare October, midsummer and DST-transition dates with the AlAdhan MWL endpoint using the same coordinates, rule and timezone.
 - Test all voices offline; check Loud, Quiet and Silent independently.
 - Run the 15-second test with app closed, screen locked, Doze enabled, and airplane mode active after downloading.
@@ -70,5 +74,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 - https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start
 - https://developer.android.com/develop/background-work/services/fgs/service-types
 
-Recordings are downloaded from AlAdhan for personal playback, not redistributed in this source bundle. Review source terms before public distribution.
+Recordings are downloaded from AlAdhan and Ayouby for personal playback, not redistributed in this source bundle. Review source terms before public distribution.
 
+
+Sources for new features: https://developer.android.com/develop/ui/views/appwidgets/overview ; https://developer.android.com/develop/ui/views/notifications/time-sensitive ; https://www.ayouby.com/multimedia/call-to-prayer/athan-al-qari-abdul-basit-abdus-samad-egypt/
