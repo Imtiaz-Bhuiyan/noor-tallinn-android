@@ -1,6 +1,6 @@
 # Noor for Android — development build, not device-verified
 
-This project adds Android-native background alarms to Noor's responsive local interface. It is source code, not an APK. It has not been compiled in the authoring environment: Java, Gradle and the Android SDK were unavailable and downloads were blocked. Do not treat the app as your only prayer alarm until the tests below pass on your devices.
+This project adds Android-native background alarms to Noor's responsive local interface. The Android debug APK was built successfully in GitHub Actions on 17 October 2026. Android compilation, lint, and the countdown boundary tests passed. It has not yet been tested on a physical device. Do not treat the app as your only prayer alarm until the tests below pass on your devices.
 
 ## Build an APK
 
@@ -12,7 +12,7 @@ Requirements: JDK 17, Android SDK platform 35, Gradle 8.11.1, and internet acces
 4. Find the APK at `app/build/outputs/apk/debug/app-debug.apk`.
 5. Copy the APK to both devices, allow installation for the app used to open it, and install it.
 
-An optional GitHub Actions workflow is provided in `.github/workflows/android.yml`. In a repository containing this project at its root, manually run **Build Android APK** and download its `noor-debug-apk` artifact. No repository or workflow has been created or run for you. Cloud debug builds can use a different debug key each run; retain a stable signing key before regular updates. Uninstalling to resolve a signing mismatch erases local history unless exported.
+The private repository builds automatically on pushes to main. [Download the verified build](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39051868760): under Artifacts, download `noor-debug-apk`, extract the ZIP, and install `app-debug.apk` on Android 8 or later. Cloud debug builds can use a different debug key each run; retain a stable signing key before regular updates. Uninstalling to resolve a signing mismatch erases local history unless exported.
 
 ## Device setup
 
@@ -43,7 +43,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 
 ## Required validation before relying on it
 
-- Compile and run Android lint; fix all build and platform errors.
+- Completed: Android compile and lint, plus 11 countdown boundary checks including sunrise, midnight and DST (synthetic timing fixtures).
 - Compare October, midsummer and DST-transition dates with the AlAdhan MWL endpoint using the same coordinates, rule and timezone.
 - Test all three voices offline; check Loud, Quiet and Silent independently.
 - Run the 15-second test with app closed, screen locked, Doze enabled, and airplane mode active after downloading.
