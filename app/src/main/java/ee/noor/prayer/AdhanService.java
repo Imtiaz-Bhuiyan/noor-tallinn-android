@@ -19,7 +19,7 @@ public class AdhanService extends Service {
         String prayer=i.getStringExtra("prayer");
         if(prayer==null){stopSelf();return START_NOT_STICKY;}
         running=true;
-        boolean preview="Preview".equals(prayer);Waqt w=Waqt.current(this);long end=w==null?0:w.end;
+        boolean preview="Preview".equals(prayer);Waqt window=Waqt.current(this);long end=window==null?0:window.end;
         NotificationManager nm=getSystemService(NotificationManager.class);
         String channelId=preview?"adhan-preview":"prayer-alarms-v3";
         NotificationChannel channel=new NotificationChannel(channelId,preview?"Adhan previews":"Prayer alarm popups",preview?NotificationManager.IMPORTANCE_LOW:NotificationManager.IMPORTANCE_HIGH);

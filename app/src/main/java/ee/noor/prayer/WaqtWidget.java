@@ -27,7 +27,7 @@ public class WaqtWidget extends AppWidgetProvider {
         AlarmManager a=c.getSystemService(AlarmManager.class);a.cancel(pending(c,0));a.cancel(pending(c,1));
         if(w!=null){
             // Refresh the bar while awake; only the next interval boundary may wake the device.
-            a.set(AlarmManager.RTC,System.currentTimeMillis()+60000,pending(c,0));
+            try{if(Scheduler.permitted(c))a.setExact(AlarmManager.RTC,System.currentTimeMillis()+60000,pending(c,0));else a.set(AlarmManager.RTC,System.currentTimeMillis()+60000,pending(c,0));}catch(SecurityException e){a.set(AlarmManager.RTC,System.currentTimeMillis()+60000,pending(c,0));}
             try{if(Scheduler.permitted(c))a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,w.end+100,pending(c,1));else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,w.end+100,pending(c,1));}catch(SecurityException e){a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,w.end+100,pending(c,1));}
         }
     }
