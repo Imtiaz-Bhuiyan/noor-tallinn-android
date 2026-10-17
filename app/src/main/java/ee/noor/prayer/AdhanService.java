@@ -48,5 +48,5 @@ public class AdhanService extends Service {
         return START_NOT_STICKY;
     }
     private void release(){handler.removeCallbacks(timeout);if(player!=null){player.release();player=null;}if(manager!=null&&focus!=null){manager.abandonAudioFocusRequest(focus);focus=null;}}
-    @Override public void onDestroy(){running=false;sendBroadcast(new Intent("ee.noor.ADHAN_STOPPED").setPackage(getPackageName()));release();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+    @Override public void onDestroy(){running=false;release();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }

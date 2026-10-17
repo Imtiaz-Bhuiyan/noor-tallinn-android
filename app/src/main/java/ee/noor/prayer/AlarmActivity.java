@@ -13,11 +13,9 @@ public class AlarmActivity extends Activity {
     private final Handler handler=new Handler(Looper.getMainLooper());
     private TextView timer,detail; private long end; private String prayer;
     private final Runnable ticker=new Runnable(){public void run(){if(!AdhanService.running){finish();return;}timer.setText(end>0?Waqt.remaining(end):"Time to reconnect");handler.postDelayed(this,1000);}};
-    private final BroadcastReceiver stopped=new BroadcastReceiver(){public void onReceive(Context c,Intent i){finish();}};
     @Override public void onCreate(Bundle state){super.onCreate(state);
         if(Build.VERSION.SDK_INT>=27){setShowWhenLocked(true);setTurnScreenOn(true);}else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        if(Build.VERSION.SDK_INT>=33)registerReceiver(stopped,new IntentFilter("ee.noor.ADHAN_STOPPED"),Context.RECEIVER_NOT_EXPORTED);else registerReceiver(stopped,new IntentFilter("ee.noor.ADHAN_STOPPED"));
         show(getIntent());
     }
     @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);show(i);}
@@ -32,5 +30,5 @@ public class AlarmActivity extends Activity {
     }
     private TextView text(String s,int size,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setGravity(Gravity.CENTER);t.setPadding(0,dp(10),0,dp(10));t.setTypeface(Typeface.create("sans-serif",bold?Typeface.BOLD:Typeface.NORMAL));return t;}
     private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
-    @Override protected void onDestroy(){handler.removeCallbacks(ticker);unregisterReceiver(stopped);super.onDestroy();}
+    @Override protected void onDestroy(){handler.removeCallbacks(ticker);super.onDestroy();}
 }
