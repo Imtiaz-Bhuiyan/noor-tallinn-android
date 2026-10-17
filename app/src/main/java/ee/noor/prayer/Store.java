@@ -12,7 +12,10 @@ final class Store {
     static SharedPreferences cache(Context c){return c.getSharedPreferences("calendar",Context.MODE_PRIVATE);}
     static JSONObject config(Context c){try{return new JSONObject(prefs(c).getString("noor-prefs","{}"));}catch(Exception e){return new JSONObject();}}
     static String rule(Context c){return config(c).optString("latitude","3");}
-    static String voice(Context c){String v=config(c).optString("voice","a9");return v.equals("a1")||v.equals("a2")?v:"a9";}
+    static final String[] VOICES={"a9","a1","a2","a11-mansour-al-zahrani","a4","a7","abdul-basit"};
+    static boolean validVoice(String v){for(String id:VOICES)if(id.equals(v))return true;return false;}
+    static String voice(Context c){String v=config(c).optString("voice","a9");return validVoice(v)?v:"a9";}
+    static String audioUrl(String id){return id.equals("abdul-basit")?"https://www.ayouby.com/multimedia/Call_of_Prayer/Athan_AB.mp3":"https://cdn.aladhan.com/audio/adhans/"+id+".mp3";}
     static String mode(Context c,String prayer){JSONObject a=config(c).optJSONObject("alarms");return a==null?"loud":a.optString(prayer,"loud");}
     static JSONObject day(Context c,LocalDate d,String rule){try{return new JSONObject(cache(c).getString(rule+"|"+d,"{}"));}catch(Exception e){return new JSONObject();}}
     static long time(JSONObject day,String prayer){try{return OffsetDateTime.parse(day.getJSONObject("timings").getString(prayer)).toInstant().toEpochMilli();}catch(Exception e){return -1;}}

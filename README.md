@@ -1,6 +1,16 @@
-# Noor for Android — development build, not device-verified
+# Noor for Android 0.3.0
 
-This project adds Android-native background alarms to Noor's responsive local interface. The Android debug APK was built successfully in GitHub Actions on 17 October 2026. Android compilation, lint, and the countdown boundary tests passed. It has not yet been tested on a physical device. Do not treat the app as your only prayer alarm until the tests below pass on your devices.
+## This update
+
+- Four routed pages: Home (waqt, timetable, salah and journey), Adhans, Alarms and Settings. Phone bottom navigation and tablet sidebar.
+- Resizable Android home-screen widget with prayer sky, live system countdown and time bar. Bar refreshes about once a minute while awake; prayer boundaries refresh exactly when exact alarms are allowed, otherwise Android can delay them.
+- High-priority prayer notification with remaining-time chronometer, Stop action and full-screen lock-screen activity. On an unlocked device Android normally shows heads-up notifications. Android 14+ requires full-screen alarm access; notification popup behavior also depends on device notification settings. Silent prayers do not trigger audio or popups.
+- Seven recordings: original three plus Mansour Al-Zahrani, Abdul Basit, and two Alafasy alternatives. Downloads are independent; an unavailable recording does not discard the others.
+- History restore from the prior JSON export. Merges date/prayer entries; it does not restore audio or alarm permissions.
+
+## Updating from 0.2.0
+
+The first build used an ephemeral debug signing key. Export history from the installed app before trying to update. If Android reports a signing conflict, uninstall the old app, install this APK, then restore the export in Settings and download offline data again. Uninstalling removes app data. This workflow archives and restores its new development key on future builds while that private signing artifact is available (90-day retention). Keep a secure backup of the signing artifact before it expires; a production release requires permanent signing-key management.
 
 ## Build an APK
 
@@ -12,13 +22,13 @@ Requirements: JDK 17, Android SDK platform 35, Gradle 8.11.1, and internet acces
 4. Find the APK at `app/build/outputs/apk/debug/app-debug.apk`.
 5. Copy the APK to both devices, allow installation for the app used to open it, and install it.
 
-The private repository builds automatically on pushes to main. [Download the verified build](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39051868760): under Artifacts, download `noor-debug-apk`, extract the ZIP, and install `app-debug.apk` on Android 8 or later. Cloud debug builds can use a different debug key each run; retain a stable signing key before regular updates. Uninstalling to resolve a signing mismatch erases local history unless exported.
+The private repository builds on pushes to main. Open Actions, select a successful Build Android APK run, download only the noor-debug-apk artifact, extract it, and install app-debug.apk. Other artifacts contain test reports and the private development signing backup.
 
 ## Device setup
 
-In Adhan & alarms:
+In Settings, then Adhans and Alarms:
 
-1. Download offline times and all three recordings while the app is open. The downloaded calendar spans the previous month and 13 further months, using MWL, standard Asr, Europe/Tallinn and the chosen high-latitude rule. Check the visible expiry date and refresh before it expires. Changing the high-latitude rule requires another download.
+1. Download offline times and all recordings while the app is open. The downloaded calendar spans the previous month and 13 further months, using MWL, standard Asr, Europe/Tallinn and the chosen high-latitude rule. Check the visible expiry date and refresh before it expires. Changing the high-latitude rule requires another download.
 2. Grant Alarms & reminders access.
 3. Allow notifications so the Stop action is accessible.
 4. Open battery optimization settings, find Noor, and choose unrestricted / don't optimize. On Samsung, also remove Noor from sleeping and deep-sleeping apps. The app cannot change these settings without your action.
@@ -45,7 +55,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 
 - Completed: Android compile and lint, plus 11 countdown boundary checks including sunrise, midnight and DST (synthetic timing fixtures).
 - Compare October, midsummer and DST-transition dates with the AlAdhan MWL endpoint using the same coordinates, rule and timezone.
-- Test all three voices offline; check Loud, Quiet and Silent independently.
+- Test all voices offline; check Loud, Quiet and Silent independently.
 - Run the 15-second test with app closed, screen locked, Doze enabled, and airplane mode active after downloading.
 - Verify Stop action, playback completion, audio-focus interruption and device volume behavior.
 - Reboot and unlock; verify the next alarm is restored. Change time and timezone and verify rescheduling. Revoke exact-alarm permission and verify setup reports it as missing.
@@ -61,3 +71,4 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 - https://developer.android.com/develop/background-work/services/fgs/service-types
 
 Recordings are downloaded from AlAdhan for personal playback, not redistributed in this source bundle. Review source terms before public distribution.
+

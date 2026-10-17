@@ -1,0 +1,10 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="0dp">
+    <ImageView android:id="@+id/widget_art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Prayer sky" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="18dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/widget_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="CURRENT WAQT · TALLINN" android:textSize="10sp" android:textColor="#F1EBCF" android:letterSpacing="0.12" android:maxLines="1" />
+        <TextView android:id="@+id/widget_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Noor" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+        <Chronometer android:id="@+id/widget_timer" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="32sp" android:textColor="#FFFFFF" android:fontFamily="sans-serif-light" />
+        <ProgressBar android:id="@+id/widget_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="5dp" android:layout_marginTop="8dp" android:progressTint="#F3EDC8" android:progressBackgroundTint="#40FFFFFF" />
+        <TextView android:id="@+id/widget_range" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:textSize="11sp" android:textColor="#F1EBCF" android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>

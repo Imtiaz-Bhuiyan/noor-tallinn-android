@@ -7,6 +7,7 @@ import android.media.*;
 import android.os.*;
 
 public class AdhanService extends Service {
+    static volatile boolean running=false;
     private MediaPlayer player;
     private AudioManager manager;
     private AudioFocusRequest focus;
@@ -16,12 +17,21 @@ public class AdhanService extends Service {
     @Override public int onStartCommand(Intent i,int flags,int startId){
         if(i==null||"STOP".equals(i.getAction())){stopSelf();return START_NOT_STICKY;}
         String prayer=i.getStringExtra("prayer");
+        if(prayer==null){stopSelf();return START_NOT_STICKY;}
+        running=true;
+        boolean preview="Preview".equals(prayer);Waqt w=Waqt.current(this);long end=w==null?0:w.end;
         NotificationManager nm=getSystemService(NotificationManager.class);
-        NotificationChannel channel=new NotificationChannel("adhan-playback","Adhan playback",NotificationManager.IMPORTANCE_LOW);
+        String channelId=preview?"adhan-preview":"prayer-alarms-v3";
+        NotificationChannel channel=new NotificationChannel(channelId,preview?"Adhan previews":"Prayer alarm popups",preview?NotificationManager.IMPORTANCE_LOW:NotificationManager.IMPORTANCE_HIGH);
         channel.setSound(null,null);nm.createNotificationChannel(channel);
         PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,AdhanService.class).setAction("STOP"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification notification=new Notification.Builder(this,"adhan-playback").setSmallIcon(ee.noor.prayer.R.drawable.ic_noor).setContentTitle(prayer+" adhan").setContentText("Tap Stop to silence the adhan").setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setOngoing(true).addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause,"Stop",stop).build()).build();
+        Intent screen=new Intent(this,preview?MainActivity.class:AlarmActivity.class).putExtra("prayer",prayer).putExtra("end",end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Bundle options=null;if(Build.VERSION.SDK_INT>=35){ActivityOptions opts=ActivityOptions.makeBasic();opts.setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);options=opts.toBundle();}
+        PendingIntent open=PendingIntent.getActivity(this,preview?0:70,screen,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT,options);
+        String detail=end>0?"Time remaining · until "+Waqt.clock(end):"Tap to view prayer alarm";
+        Notification.Builder builder=new Notification.Builder(this,channelId).setSmallIcon(R.drawable.ic_noor).setContentTitle(prayer.toUpperCase(java.util.Locale.ROOT)).setContentText(preview?"Adhan preview":detail).setStyle(new Notification.BigTextStyle().bigText(detail+"\nTap Stop to silence the adhan")).setContentIntent(open).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause,"Stop adhan",stop).build());
+        if(!preview){builder.setFullScreenIntent(open,true);if(end>System.currentTimeMillis())builder.setWhen(end).setUsesChronometer(true).setChronometerCountDown(true);}
+        Notification notification=builder.build();
         if(Build.VERSION.SDK_INT>=29)startForeground(7,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(7,notification);
         release();
         try{
@@ -38,5 +48,5 @@ public class AdhanService extends Service {
         return START_NOT_STICKY;
     }
     private void release(){handler.removeCallbacks(timeout);if(player!=null){player.release();player=null;}if(manager!=null&&focus!=null){manager.abandonAudioFocusRequest(focus);focus=null;}}
-    @Override public void onDestroy(){release();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+    @Override public void onDestroy(){running=false;sendBroadcast(new Intent("ee.noor.ADHAN_STOPPED").setPackage(getPackageName()));release();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }
