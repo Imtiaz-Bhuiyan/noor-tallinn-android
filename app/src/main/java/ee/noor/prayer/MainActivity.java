@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
     private boolean notifications(){return Build.VERSION.SDK_INT<33||checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED;}
     class Bridge {
         @JavascriptInterface public String get(String key){if(!key.startsWith("noor-"))return "null";return Store.prefs(MainActivity.this).getString(key,"null");}
-        @JavascriptInterface public void put(String key,String value){if(key.startsWith("noor-")&&value.length()<1000000)Store.prefs(MainActivity.this).edit().putString(key,value).apply();}
+        @JavascriptInterface public void put(String key,String value){if(key.startsWith("noor-")&&value.length()<1000000){Store.prefs(MainActivity.this).edit().putString(key,value).apply();if(key.equals("noor-history"))WaqtWidget.update(MainActivity.this);}}
         @JavascriptInterface public void settingsChanged(){Scheduler.reschedule(MainActivity.this);}
         @JavascriptInterface public String timings(String date,String rule){try{return Store.day(MainActivity.this,LocalDate.parse(date),rule).toString();}catch(Exception e){return "{}";}}
         @JavascriptInterface public void exactPermission(){if(Build.VERSION.SDK_INT>=31)launch(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));else message("Exact alarms are already allowed.");}

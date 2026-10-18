@@ -6,6 +6,7 @@ on:
 permissions:
   contents: read
   actions: read
+  statuses: write
 concurrency:
   group: noor-android-main
   cancel-in-progress: false
@@ -14,6 +15,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Report build location
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/report-build.py pending
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -30,6 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python .github/restore-signing.py
       - run: node waqt-boundary-test.cjs
+      - run: node restrictions-test.cjs
       - run: node --check app/src/main/assets/app.js
       - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
       - name: Enable emulator acceleration
@@ -53,6 +59,7 @@ jobs:
             adb shell pm grant ee.noor.prayer android.permission.POST_NOTIFICATIONS
             adb shell appops set ee.noor.prayer USE_FULL_SCREEN_INTENT allow
             gradle :app:connectedDebugAndroidTest
+            adb logcat -d -s System.out:I
       - uses: actions/upload-artifact@v4
         with:
           name: noor-debug-apk
@@ -78,3 +85,9 @@ jobs:
         with:
           name: noor-device-tests
           path: app/build/reports/androidTests/connected/
+      - name: Report final build status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ job.status }}
+        run: python .github/report-build.py "$BUILD_RESULT"

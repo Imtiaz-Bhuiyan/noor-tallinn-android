@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {restrictionConfig,restrictionWindows,activeRestriction}=require('./app/src/main/assets/restrictions');
+const timings={Fajr:'2026-10-18T05:49:00+03:00',Sunrise:'2026-10-18T08:07:00+03:00',Dhuhr:'2026-10-18T13:11:00+03:00',Asr:'2026-10-18T15:25:00+03:00',Sunset:'2026-10-18T18:02:00+03:00',Maghrib:'2026-10-18T18:03:00+03:00'};
+const day={timings},at=s=>Date.parse('2026-10-18T'+s+'+03:00');
+assert.equal(restrictionWindows(day).length,3);assert.equal(restrictionWindows(day,{restrictionSchool:'maliki'}).length,2);
+assert.equal(activeRestriction(day,{}, {},at('08:06:59')),null);assert.equal(activeRestriction(day,{}, {},at('08:07:00')).id,'sunrise');assert.equal(activeRestriction(day,{}, {},at('08:26:59')).id,'sunrise');assert.equal(activeRestriction(day,{}, {},at('08:27:00')),null);
+assert.equal(activeRestriction(day,{}, {},at('13:01:00')).id,'noon');assert.equal(activeRestriction(day,{}, {},at('13:11:00')),null);assert.equal(activeRestriction(day,{restrictionSchool:'maliki'},{},at('13:05:00')),null);
+assert.equal(activeRestriction(day,{}, {},at('17:42:00')).id,'sunset');assert.equal(activeRestriction(day,{}, {},at('18:02:00')),null);
+assert.equal(activeRestriction(day,{}, {},at('06:30:00')),null);assert.equal(activeRestriction(day,{}, {Fajr:true},at('06:30:00')).id,'after-fajr');assert.equal(activeRestriction(day,{}, {Fajr:true},at('04:00:00')),null);assert.equal(activeRestriction(day,{}, {Asr:true},at('16:00:00')).id,'after-asr');assert.equal(activeRestriction(day,{}, {Asr:true},at('18:02:00')),null);
+assert.equal(restrictionWindows({timings:{...timings,Sunset:undefined}})[2].end,at('18:03:00'));
+assert.equal(restrictionWindows(day,{sunriseMargin:45})[0].end,at('08:52:00'));assert.equal(restrictionConfig({sunriseMargin:900}).sunrise,60);assert.equal(restrictionWindows(null).length,0);assert.equal(activeRestriction(null),null);
+const friday={timings:Object.fromEntries(Object.entries(timings).map(([k,v])=>[k,v.replace('2026-10-18','2026-10-23')]))};assert.equal(restrictionWindows(friday).length,2);assert.equal(restrictionWindows(friday,{restrictionSchool:'hanbali'}).length,3);
+console.log('PASS: restricted reminders, school distinction, configurable margins, exact start/end boundaries, sunset fallback, completion-dependent cautions and missing data. Times are synthetic fixtures.');

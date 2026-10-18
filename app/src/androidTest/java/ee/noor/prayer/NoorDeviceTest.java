@@ -6,6 +6,9 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 import android.webkit.WebView;
+import android.content.res.Configuration;
+import android.graphics.*;
+import android.util.Base64;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import org.junit.*;
@@ -32,13 +35,31 @@ public class NoorDeviceTest {
         seed();MainActivity a=(MainActivity)inst.startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         try {long limit=System.currentTimeMillis()+15000;while(System.currentTimeMillis()<limit&&!"true".equals(js(a,"Boolean(window.noorGoHome)")))Thread.sleep(250);
             assertEquals("true",js(a,"!document.querySelector('#page-home').hidden && document.querySelector('#page-settings').hidden && document.querySelector('#journey').closest('#page-home')!==null"));
+            assertEquals("true",js(a,"document.querySelectorAll('.restriction-row').length===3 && !!document.querySelector('#restrictionLive')"));
             js(a,"location.hash='adhan'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-adhan').hidden && document.querySelector('#page-home').hidden && document.querySelectorAll('.voice').length===7"));
             js(a,"location.hash='alarms'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-alarms').hidden && document.querySelectorAll('[data-mode]').length===5"));
             js(a,"location.hash='settings'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-settings').hidden && !!document.querySelector('#pinWidget') && !!document.querySelector('#grantPopup')"));
+            js(a,"document.querySelector('#restrictionSchool').value='maliki';document.querySelector('#restrictionSchool').dispatchEvent(new Event('change'))");assertEquals("true",js(a,"document.querySelectorAll('.restriction-row').length===2"));
             assertEquals("Fajr",Waqt.current(context).name);assertTrue(Waqt.current(context).percent()>40);
             inst.runOnMainSync(()->{View widget=View.inflate(context,R.layout.waqt_widget,null);assertNotNull(widget.findViewById(R.id.widget_timer));assertNotNull(widget.findViewById(R.id.widget_progress));});
         } finally {inst.runOnMainSync(a::finish);}
     }
+    @Test public void responsiveRemoteViewsAndCautionBoundaries() throws Exception {
+        seed();JSONObject fixture=new JSONObject("{\"timings\":{\"Fajr\":\"2026-10-18T05:49:00+03:00\",\"Sunrise\":\"2026-10-18T08:07:00+03:00\",\"Dhuhr\":\"2026-10-18T13:11:00+03:00\",\"Asr\":\"2026-10-18T15:25:00+03:00\",\"Sunset\":\"2026-10-18T18:02:00+03:00\"}}");JSONObject prefs=new JSONObject();
+        long rise=Store.time(fixture,"Sunrise");assertEquals("sunrise",Restrictions.active(fixture,prefs,new JSONObject(),rise).id);assertNull(Restrictions.active(fixture,prefs,new JSONObject(),rise+20*60000));assertEquals(3,Restrictions.windows(fixture,prefs).size());assertEquals(2,Restrictions.windows(fixture,new JSONObject().put("restrictionSchool","maliki")).size());
+        long fajr=Store.time(fixture,"Fajr");assertNull(Restrictions.active(fixture,prefs,new JSONObject(),fajr+1000));assertEquals("after-fajr",Restrictions.active(fixture,prefs,new JSONObject().put("Fajr",true),fajr+1000).id);
+        Bitmap preview=Bitmap.createBitmap(720,650,Bitmap.Config.ARGB_8888);Canvas board=new Canvas(preview);board.drawColor(0xff0c1210);Paint p=new Paint(3);p.setColor(Color.WHITE);p.setTextSize(16);board.drawText("Noor 0.4 · native widget layouts (dp)",20,25,p);
+        int[][] sizes={{130,64},{203,100},{300,125},{320,240},{650,125}};
+        inst.runOnMainSync(()->{for(int i=0;i<sizes.length;i++){
+            int width=sizes[i][0],height=sizes[i][1];Configuration cfg=new Configuration(context.getResources().getConfiguration());cfg.densityDpi=160;cfg.fontScale=1f;Context themed=new ContextThemeWrapper(context.createConfigurationContext(cfg),android.R.style.Theme_Material_NoActionBar);
+            Waqt w=new Waqt("Isha","isha",System.currentTimeMillis()-3600000,System.currentTimeMillis()+21600000);RemoteViews views=WaqtWidget.views(themed,w,width,height);View widget=views.apply(themed,new FrameLayout(themed));widget.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));widget.layout(0,0,width,height);assertBounds(widget,0,0,width,height);
+            int x=i==1?180:i==3?360:20,y=i<2?50:i<4?200:480;board.save();board.translate(x,y);widget.draw(board);board.restore();
+        }
+        Configuration cfg=new Configuration(context.getResources().getConfiguration());cfg.densityDpi=160;cfg.fontScale=1.3f;Context large=new ContextThemeWrapper(context.createConfigurationContext(cfg),android.R.style.Theme_Material_NoActionBar);for(int[] size:sizes){View widget=WaqtWidget.views(large,Waqt.current(context),size[0],size[1]).apply(large,new FrameLayout(large));widget.measure(View.MeasureSpec.makeMeasureSpec(size[0],View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(size[1],View.MeasureSpec.EXACTLY));widget.layout(0,0,size[0],size[1]);assertBounds(widget,0,0,size[0],size[1]);}
+        });
+        ByteArrayOutputStream out=new ByteArrayOutputStream();preview.compress(Bitmap.CompressFormat.PNG,100,out);String encoded=Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);int count=(encoded.length()+999)/1000;for(int i=0;i<count;i++)System.out.println("NOOR_WIDGET_PREVIEW:"+i+":"+count+":"+encoded.substring(i*1000,Math.min(encoded.length(),(i+1)*1000)));preview.recycle();
+    }
+    private void assertBounds(View v,int x,int y,int width,int height){if(v.getVisibility()!=View.VISIBLE)return;if(v instanceof TextView){assertTrue("Text must fit widget horizontally",x+v.getWidth()<=width+1);assertTrue("Text must fit widget vertically",y+v.getHeight()<=height+1);}if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){View child=g.getChildAt(i);assertBounds(child,x+child.getLeft(),y+child.getTop(),width,height);}}}
     @Test public void backgroundAlarmAndStopScreen() throws Exception {
         seed();assertTrue(Scheduler.permitted(context));
         // A 30-second local WAV fixture exercises native offline media playback.

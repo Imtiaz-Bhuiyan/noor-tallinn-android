@@ -1,20 +1,14 @@
-# Noor for Android 0.3.0
+# Noor for Android 0.4.0
 
-[Download Noor 0.3.0 APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39056103541/artifacts/12109497871)
+This update adds a smaller, genuinely adaptive home-screen widget (compact, standard and expanded), removes stretched bitmap backgrounds, and adds restricted-period reminders on Home and in the widget.
 
-[Android 15 device-test results](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39055681660/artifacts/12109372253)
+The prayer timetable remains MWL with standard 1× Asr. Restricted-period margins are separately configured nafl precautions, not an MWL-issued timetable or certified fiqh boundaries. Defaults: 20 minutes after sunrise, 10 before Dhuhr, 20 before sunset. Match these estimates to trusted local guidance. Shafi’i is the default guidance school, with no noon reminder on Fridays; Hanbali includes noon; Maliki omits noon. After-Fajr/Asr reminders activate only when those salah are checked as completed. Exceptions differ by school; an inactive reminder is not a ruling that prayer is permitted.
 
-## This update
+The widget defaults to 3×1 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
 
-- Four routed pages: Home (waqt, timetable, salah and journey), Adhans, Alarms and Settings. Phone bottom navigation and tablet sidebar.
-- Resizable Android home-screen widget with prayer sky, live system countdown and time bar. Bar refreshes about once a minute while awake; prayer boundaries refresh exactly when exact alarms are allowed, otherwise Android can delay them.
-- High-priority prayer notification with remaining-time chronometer, Stop action and full-screen lock-screen activity. On an unlocked device Android normally shows heads-up notifications. Android 14+ requires full-screen alarm access; notification popup behavior also depends on device notification settings. Silent prayers do not trigger audio or popups.
-- Seven recordings: original three plus Mansour Al-Zahrani, Abdul Basit, and two Alafasy alternatives. Downloads are independent; an unavailable recording does not discard the others.
-- History restore from the prior JSON export. Merges date/prayer entries; it does not restore audio or alarm permissions.
+Install over 0.3.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
 
-## Updating from 0.2.0
-
-The first build used an ephemeral debug signing key. Export history from the installed app before trying to update. If Android reports a signing conflict, uninstall the old app, install this APK, then restore the export in Settings and download offline data again. Uninstalling removes app data. This workflow archives and restores its new development key on future builds while that private signing artifact is available (90-day retention). Keep a secure backup of the signing artifact before it expires; a production release requires permanent signing-key management.
+Sources: https://aladhan.com/calculation-methods ; https://www.dar-alifta.org/en/fatwa/details/4052/disliked-prayer-times ; https://sunnah.com/muslim:831 ; https://sunnah.com/bukhari:586 ; https://seekersguidance.org/answers/guidance-answers/in-shafii-fiqh-are-there-any-forbidden-times-for-tahiyyat-al-masjid/
 
 ## Build an APK
 
