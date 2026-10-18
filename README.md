@@ -1,6 +1,6 @@
 # Noor for Android 0.5.0
 
-APK download: see the latest successful Build Android APK run in Actions.
+[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39118987581/artifacts/12133322646)
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, four Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
@@ -57,7 +57,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 
 ## Required validation before relying on it
 
-- Completed: Android compile and lint, JavaScript syntax, 11 countdown boundary checks (synthetic fixtures), and two Android 15 emulator instrumentation tests covering the four-page navigation, widget layout inflation, actual 15-second background alarm delivery, alarm screen and Stop action. Samsung launcher widget placement and notification behavior still require testing on physical devices.
+- Completed: Android compile and lint, JavaScript syntax, 11 countdown boundary checks (synthetic fixtures), and four Android 15 emulator instrumentation tests covering navigation, 12-hour timetable ranges, widget layouts, actual background alarm delivery, the Stop action, and Silent prayer notifications without downloaded audio. Samsung launcher widget placement and notification behavior still require testing on physical devices.
 - Compare October, midsummer and DST-transition dates with the AlAdhan MWL endpoint using the same coordinates, rule and timezone.
 - Test all voices offline; check Loud, Quiet and Silent independently.
 - Run the 15-second test with app closed, screen locked, Doze enabled, and airplane mode active after downloading.
