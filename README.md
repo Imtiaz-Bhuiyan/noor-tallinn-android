@@ -1,5 +1,9 @@
 # Noor for Android 0.4.0
 
+[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39081221825/artifacts/12118971732)
+
+Validated: Android build and lint, JavaScript syntax, current-waqt and restriction boundary tests, three Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
+
 This update adds a smaller, genuinely adaptive home-screen widget (compact, standard and expanded), removes stretched bitmap backgrounds, and adds restricted-period reminders on Home and in the widget.
 
 The prayer timetable remains MWL with standard 1× Asr. Restricted-period margins are separately configured nafl precautions, not an MWL-issued timetable or certified fiqh boundaries. Defaults: 20 minutes after sunrise, 10 before Dhuhr, 20 before sunset. Match these estimates to trusted local guidance. Shafi’i is the default guidance school, with no noon reminder on Fridays; Hanbali includes noon; Maliki omits noon. After-Fajr/Asr reminders activate only when those salah are checked as completed. Exceptions differ by school; an inactive reminder is not a ruling that prayer is permitted.

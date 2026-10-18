@@ -28,7 +28,7 @@ public class NoorDeviceTest {
         for(int k=0;k<keys.length;k++)times.put(keys[k],Instant.ofEpochMilli(now+offsets[k]*1000).atZone(Store.ZONE).toOffsetDateTime().toString());
         JSONObject today=new JSONObject().put("timings",times);JSONObject prev=new JSONObject().put("timings",new JSONObject().put("Isha",Instant.ofEpochMilli(now-1800000).atZone(Store.ZONE).toOffsetDateTime().toString()));JSONObject next=new JSONObject().put("timings",new JSONObject().put("Fajr",Instant.ofEpochMilli(now+86400000).atZone(Store.ZONE).toOffsetDateTime().toString()));
         Store.cache(context).edit().putString("3|"+d,today.toString()).putString("3|"+d.minusDays(1),prev.toString()).putString("3|"+d.plusDays(1),next.toString()).putString("expiry-3",d.plusDays(1).toString()).commit();
-        Store.prefs(context).edit().putString("noor-prefs","{\"voice\":\"a9\",\"latitude\":\"3\"}").commit();
+        Store.prefs(context).edit().putString("noor-prefs","{\"voice\":\"a9\",\"latitude\":\"3\",\"restrictionSchool\":\"hanbali\"}").commit();
     }
     private String js(MainActivity activity,String script) throws Exception {CountDownLatch done=new CountDownLatch(1);String[] value={null};inst.runOnMainSync(()->((WebView)((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0)).evaluateJavascript(script,v->{value[0]=v;done.countDown();}));assertTrue(done.await(10,TimeUnit.SECONDS));return value[0];}
     @Test public void pagesAndCountdown() throws Exception {
