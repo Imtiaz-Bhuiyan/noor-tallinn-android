@@ -1,16 +1,18 @@
-# Noor for Android 0.4.0
+# Noor for Android 0.5.0
 
-[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39081221825/artifacts/12118971732)
+APK download: see the latest successful Build Android APK run in Actions.
 
-Validated: Android build and lint, JavaScript syntax, current-waqt and restriction boundary tests, three Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
+Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, four Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
-This update adds a smaller, genuinely adaptive home-screen widget (compact, standard and expanded), removes stretched bitmap backgrounds, and adds restricted-period reminders on Home and in the widget.
+This update shows start–end ranges for all five prayers in 12-hour AM/PM format. Fajr ends at sunrise; Dhuhr, Asr and Maghrib end at the next prayer; Isha ends at the following day’s Fajr, explicitly marked next day. The next date is fetched for whichever timetable date you select. Missing next-day data is shown as unavailable. Preferred and necessary periods differ by school; these are display intervals.
+
+Prayer-start notifications are now scheduled for every prayer, including Quiet and Silent, even without a downloaded adhan. Visual reminders use their own notification category; the optional adhan service keeps its separate Stop action and popup. Enable prayer reminders in Alarms and allow Android notifications. Silent never starts playback; Quiet keeps its 20% level. Notification delivery still follows Android permission and notification-category settings.
 
 The prayer timetable remains MWL with standard 1× Asr. Restricted-period margins are separately configured nafl precautions, not an MWL-issued timetable or certified fiqh boundaries. Defaults: 20 minutes after sunrise, 10 before Dhuhr, 20 before sunset. Match these estimates to trusted local guidance. Shafi’i is the default guidance school, with no noon reminder on Fridays; Hanbali includes noon; Maliki omits noon. After-Fajr/Asr reminders activate only when those salah are checked as completed. Exceptions differ by school; an inactive reminder is not a ruling that prayer is permitted.
 
 The widget defaults to 3×1 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
 
-Install over 0.3.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
+Install over 0.3.0 or 0.4.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
 
 Sources: https://aladhan.com/calculation-methods ; https://www.dar-alifta.org/en/fatwa/details/4052/disliked-prayer-times ; https://sunnah.com/muslim:831 ; https://sunnah.com/bukhari:586 ; https://seekersguidance.org/answers/guidance-answers/in-shafii-fiqh-are-there-any-forbidden-times-for-tahiyyat-al-masjid/
 
@@ -34,17 +36,17 @@ In Settings, then Adhans and Alarms:
 2. Grant Alarms & reminders access.
 3. Allow notifications so the Stop action is accessible.
 4. Open battery optimization settings, find Noor, and choose unrestricted / don't optimize. On Samsung, also remove Noor from sleeping and deep-sleeping apps. The app cannot change these settings without your action.
-5. Enable background alarms. Select the muezzin and Loud, Quiet or Silent separately for each prayer.
+5. Enable prayer reminders. Select the muezzin and Loud, Quiet or Silent separately for each prayer.
 6. Set the device's **alarm volume** to an audible level and run Test alarm in 15 seconds with the screen locked.
 
-Loud uses the full available alarm-stream volume; Quiet uses 20%; Silent schedules no sound. The app does not override system volume, Do Not Disturb, or route sound around connected Bluetooth devices. The closest upcoming prayer alarm may appear in Android's system alarm indicator.
+Loud uses the full available alarm-stream volume; Quiet uses 20%; Silent plays no sound and still schedules a visual reminder. The app does not override system volume, Do Not Disturb, or route sound around connected Bluetooth devices. The closest upcoming prayer alarm may appear in Android's system alarm indicator.
 
 ## Implemented behavior
 
 - Current-waqt hero with live countdown and remaining-time bar; sunrise interval is correctly separate from Fajr.
 - Distinct Fajr dawn, Dhuhr daylight, Asr afternoon, Maghrib sunset and Isha moon-and-stars backgrounds.
 - Isha display convention runs until next Fajr. This is a timetable interval, not a ruling about preferred or necessary prayer periods.
-- Android AlarmManager alarm-clock events, one pending event per audible prayer; each receiver schedules the following occurrence.
+- Android AlarmManager alarm-clock events, one pending event per prayer; each receiver schedules the following occurrence.
 - Foreground media playback using the alarm audio stream, audio focus, wake lock during playback, completion/timeout cleanup, and Stop notification action.
 - Reboot, app-update, clock/timezone-change, and exact-permission-grant rescheduling. Startup does not play old alarms. Alarm deliveries more than 10 minutes late are skipped.
 - Local cached calendar and local recordings, so scheduled alarms need no internet after setup. Offline calendar expiry is displayed; downloads must be refreshed before expiry.

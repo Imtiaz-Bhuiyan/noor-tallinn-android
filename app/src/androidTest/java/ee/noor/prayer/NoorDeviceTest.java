@@ -36,6 +36,8 @@ public class NoorDeviceTest {
         try {long limit=System.currentTimeMillis()+15000;while(System.currentTimeMillis()<limit&&!"true".equals(js(a,"Boolean(window.noorGoHome)")))Thread.sleep(250);
             assertEquals("true",js(a,"!document.querySelector('#page-home').hidden && document.querySelector('#page-settings').hidden && document.querySelector('#journey').closest('#page-home')!==null"));
             assertEquals("true",js(a,"document.querySelectorAll('.restriction-row').length===3 && !!document.querySelector('#restrictionLive')"));
+            assertEquals("true",js(a,"document.querySelectorAll('.prayer-time-range time').length===10 && [...document.querySelectorAll('.prayer-time-range time')].every(t=>/\\d{1,2}:\\d{2} [AP]M/.test(t.textContent)) && document.querySelector('.prayer-row:last-child small').textContent==='next day'"));
+            assertEquals("true",js(a,"document.querySelector('#prayerRows').scrollWidth<=document.querySelector('#prayerRows').clientWidth"));
             js(a,"location.hash='adhan'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-adhan').hidden && document.querySelector('#page-home').hidden && document.querySelectorAll('.voice').length===7"));
             js(a,"location.hash='alarms'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-alarms').hidden && document.querySelectorAll('[data-mode]').length===5"));
             js(a,"location.hash='settings'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-settings').hidden && !!document.querySelector('#pinWidget') && !!document.querySelector('#grantPopup')"));
@@ -70,5 +72,28 @@ public class NoorDeviceTest {
         long stopDeadline=System.currentTimeMillis()+5000;while(AdhanService.running&&System.currentTimeMillis()<stopDeadline)Thread.sleep(100);assertFalse("Stop action must release the service",AdhanService.running);
     }
     private View findText(View v,String text){if(v instanceof TextView&&text.contentEquals(((TextView)v).getText()))return v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int k=0;k<g.getChildCount();k++){View found=findText(g.getChildAt(k),text);if(found!=null)return found;}}return null;}
+    @Test public void silentPrayerStillNotifiesWithoutAudio() throws Exception {
+        seed();assertTrue(Scheduler.permitted(context));
+        context.stopService(new Intent(context,AdhanService.class));
+        long stopped=System.currentTimeMillis()+5000;while(AdhanService.running&&System.currentTimeMillis()<stopped)Thread.sleep(100);
+        assertFalse(AdhanService.running);
+        File audio=Store.audio(context,"a9");if(audio.exists())assertTrue(audio.delete());
+        Store.prefs(context).edit().putBoolean("enabled",true).putString("noor-prefs","{\"voice\":\"a9\",\"latitude\":\"3\",\"alarms\":{\"Fajr\":\"silent\",\"Dhuhr\":\"silent\",\"Asr\":\"silent\",\"Maghrib\":\"silent\",\"Isha\":\"silent\"}}").commit();
+        NotificationManager manager=context.getSystemService(NotificationManager.class);manager.cancel(PrayerNotifications.id("Fajr"));
+        try {
+            Scheduler.reschedule(context);
+            assertNotNull("Silent mode without audio must keep upcoming alarms",context.getSystemService(AlarmManager.class).getNextAlarmClock());
+            long at=System.currentTimeMillis()+1500;
+            PendingIntent event=PendingIntent.getBroadcast(context,111,new Intent(context,AlarmReceiver.class).setAction("ee.noor.TEST_SILENT").putExtra("prayer","Fajr").putExtra("at",at),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+            context.getSystemService(AlarmManager.class).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,event);
+            long deadline=System.currentTimeMillis()+12000;Notification reminder=null;
+            while(System.currentTimeMillis()<deadline&&reminder==null){for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications())if(n.getId()==PrayerNotifications.id("Fajr"))reminder=n.getNotification();if(reminder==null)Thread.sleep(200);}
+            assertNotNull("Muted prayer must post its start notification",reminder);
+            assertEquals("Fajr has started",reminder.extras.getString(Notification.EXTRA_TITLE));
+            assertTrue(reminder.extras.getString(Notification.EXTRA_TEXT).contains("timetable interval"));
+            assertNull(manager.getNotificationChannel(PrayerNotifications.CHANNEL).getSound());
+            assertFalse("Silent prayer must not start adhan playback",AdhanService.running);
+        } finally {Store.prefs(context).edit().putBoolean("enabled",false).commit();Scheduler.reschedule(context);manager.cancel(PrayerNotifications.id("Fajr"));}
+    }
     private void le16(DataOutputStream o,int v)throws IOException{o.write(v&255);o.write(v>>8&255);}private void le32(DataOutputStream o,int v)throws IOException{le16(o,v);le16(o,v>>16);}
 }

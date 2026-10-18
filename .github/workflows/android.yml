@@ -36,6 +36,7 @@ jobs:
         run: python .github/restore-signing.py
       - run: node waqt-boundary-test.cjs
       - run: node restrictions-test.cjs
+      - run: node timetable-test.cjs
       - run: node --check app/src/main/assets/app.js
       - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
       - name: Enable emulator acceleration

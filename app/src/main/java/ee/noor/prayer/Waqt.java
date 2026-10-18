@@ -18,7 +18,7 @@ final class Waqt {
         for(int i=0;i<7;i++) if(edges[i]>0 && edges[i+1]>edges[i] && now>=edges[i] && now<edges[i+1]) return new Waqt(names[i],themes[i],edges[i],edges[i+1]);
         return null;
     }
-    static String clock(long at) { return Instant.ofEpochMilli(at).atZone(Store.ZONE).format(DateTimeFormatter.ofPattern("HH:mm")); }
+    static String clock(long at) { return Instant.ofEpochMilli(at).atZone(Store.ZONE).format(DateTimeFormatter.ofPattern("h:mm a",java.util.Locale.ENGLISH)); }
     static String remaining(long end) { long s=Math.max(0,(end-System.currentTimeMillis()+999)/1000); return String.format(java.util.Locale.ROOT,"%02d:%02d:%02d",s/3600,s%3600/60,s%60); }
     int percent() { return (int)Math.max(0,Math.min(100,(end-System.currentTimeMillis())*100/(end-start))); }
 }
