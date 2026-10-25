@@ -64,8 +64,7 @@ public class NoorDeviceTest {
     private void assertBounds(View v,int x,int y,int width,int height){if(v.getVisibility()!=View.VISIBLE)return;if(v instanceof TextView){assertTrue("Text must fit widget horizontally",x+v.getWidth()<=width+1);assertTrue("Text must fit widget vertically",y+v.getHeight()<=height+1);}if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){View child=g.getChildAt(i);assertBounds(child,x+child.getLeft(),y+child.getTop(),width,height);}}}
     @Test public void backgroundAlarmAndStopScreen() throws Exception {
         seed();assertTrue(Scheduler.permitted(context));
-        // A 30-second local WAV fixture exercises native offline media playback.
-        int samples=8000*30;try(DataOutputStream out=new DataOutputStream(new FileOutputStream(Store.audio(context,"a9")))){out.writeBytes("RIFF");le32(out,36+samples*2);out.writeBytes("WAVEfmt ");le32(out,16);le16(out,1);le16(out,1);le32(out,8000);le32(out,16000);le16(out,2);le16(out,16);out.writeBytes("data");le32(out,samples*2);for(int n=0;n<samples;n++)le16(out,(int)(Math.sin(n*2*Math.PI*440/8000)*100));}
+        seedAudio();
         Scheduler.test(context);long deadline=System.currentTimeMillis()+22000;while(!AdhanService.running&&System.currentTimeMillis()<deadline)Thread.sleep(250);assertTrue("Exact background alarm must start media service",AdhanService.running);
         AlarmActivity a=(AlarmActivity)inst.startActivitySync(new Intent(context,AlarmActivity.class).putExtra("prayer","Fajr").putExtra("end",Waqt.current(context).end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         inst.runOnMainSync(()->{View root=a.findViewById(android.R.id.content);assertNotNull(findText(root,"Fajr"));Button stop=(Button)findText(root,"Stop adhan");assertNotNull(stop);stop.performClick();});
@@ -95,5 +94,50 @@ public class NoorDeviceTest {
             assertFalse("Silent prayer must not start adhan playback",AdhanService.running);
         } finally {Store.prefs(context).edit().putBoolean("enabled",false).commit();Scheduler.reschedule(context);manager.cancel(PrayerNotifications.id("Fajr"));}
     }
+
+    private void seedAudio() throws Exception {
+        // A 30-second local WAV fixture exercises native offline media playback.
+        int samples=8000*30;try(DataOutputStream out=new DataOutputStream(new FileOutputStream(Store.audio(context,"a9")))){out.writeBytes("RIFF");le32(out,36+samples*2);out.writeBytes("WAVEfmt ");le32(out,16);le16(out,1);le16(out,1);le32(out,8000);le32(out,16000);le16(out,2);le16(out,16);out.writeBytes("data");le32(out,samples*2);for(int n=0;n<samples;n++)le16(out,(int)(Math.sin(n*2*Math.PI*440/8000)*100));}
+
+    }
+    private void waitStopped() throws Exception {long until=System.currentTimeMillis()+5000;while(AdhanService.running&&System.currentTimeMillis()<until)Thread.sleep(100);assertFalse("Playback must be silenced",AdhanService.running);Thread.sleep(150);}
+    private void waitGain(float expected) throws Exception {long until=System.currentTimeMillis()+5000;while(System.currentTimeMillis()<until&&Math.abs(AdhanService.appliedGain-expected)>.001f)Thread.sleep(100);assertTrue("Playback must be running",AdhanService.running);assertEquals(expected,AdhanService.appliedGain,.001f);}
+    private void soundPrefs(String mode) throws Exception {JSONObject prefs=Store.config(context);prefs.put("alarms",new JSONObject().put("Fajr",mode));Store.prefs(context).edit().putString("noor-prefs",prefs.toString()).commit();}
+    @Test public void quietAndVibratePoliciesApplyDuringPlayback() throws Exception {
+        seed();seedAudio();android.media.AudioManager audio=context.getSystemService(android.media.AudioManager.class);int original=audio.getRingerMode();audio.setRingerMode(android.media.AudioManager.RINGER_MODE_NORMAL);
+        MainActivity main=(MainActivity)inst.startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        try {
+            soundPrefs("loud");context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));waitGain(1f);
+            soundPrefs("quiet");waitGain(AudioPolicy.QUIET_GAIN);
+            // Stray volume extras must never override a scheduled prayer's preference.
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr").putExtra("volume",1f));waitGain(AudioPolicy.QUIET_GAIN);
+            assertEquals(AudioPolicy.QUIET_GAIN,AudioPolicy.gain(context,"Test",false,1f),.001f);
+            soundPrefs("quite");waitGain(AudioPolicy.QUIET_GAIN);
+            audio.setRingerMode(android.media.AudioManager.RINGER_MODE_VIBRATE);waitStopped();
+            assertEquals(0f,AudioPolicy.gain(context,"Fajr",false,1f),0f);
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));Thread.sleep(600);assertFalse("Vibrate must reject new audio",AdhanService.running);
+            soundPrefs("silent");assertEquals(0f,AudioPolicy.gain(context,"Fajr",false,1f),0f);
+        } finally {context.stopService(new Intent(context,AdhanService.class));audio.setRingerMode(original);inst.runOnMainSync(main::finish);}
+    }
+    @Test public void hardwareButtonsAndDismissalStopPlayback() throws Exception {
+        seed();seedAudio();android.media.AudioManager audio=context.getSystemService(android.media.AudioManager.class);int original=audio.getRingerMode();audio.setRingerMode(android.media.AudioManager.RINGER_MODE_NORMAL);
+        MainActivity main=(MainActivity)inst.startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        try {
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));waitGain(1f);
+            AlarmActivity alarm=(AlarmActivity)inst.startActivitySync(new Intent(context,AlarmActivity.class).putExtra("prayer","Fajr").putExtra("end",Waqt.current(context).end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            inst.runOnMainSync(()->alarm.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_VOLUME_DOWN)));waitStopped();
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));waitGain(1f);
+            AlarmActivity again=(AlarmActivity)inst.startActivitySync(new Intent(context,AlarmActivity.class).putExtra("prayer","Fajr").putExtra("end",Waqt.current(context).end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            inst.runOnMainSync(again::onBackPressed);waitStopped();
+            inst.runOnMainSync(()->main.startActivity(new Intent(context,MainActivity.class)));
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));waitGain(1f);
+            // Exercise the service's media-session volume handling with no alarm screen.
+            inst.sendKeyDownUpSync(KeyEvent.KEYCODE_VOLUME_DOWN);waitStopped();
+            context.startForegroundService(new Intent(context,AdhanService.class).putExtra("prayer","Fajr"));waitGain(1f);
+            try(android.os.ParcelFileDescriptor fd=inst.getUiAutomation().executeShellCommand("input keyevent KEYCODE_SLEEP")){Thread.sleep(600);}
+            waitStopped();
+        } finally {try(android.os.ParcelFileDescriptor fd=inst.getUiAutomation().executeShellCommand("input keyevent KEYCODE_WAKEUP")){Thread.sleep(300);}context.stopService(new Intent(context,AdhanService.class));audio.setRingerMode(original);inst.runOnMainSync(main::finish);}
+    }
+
     private void le16(DataOutputStream o,int v)throws IOException{o.write(v&255);o.write(v>>8&255);}private void le32(DataOutputStream o,int v)throws IOException{le16(o,v);le16(o,v>>16);}
 }

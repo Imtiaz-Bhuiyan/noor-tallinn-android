@@ -1,12 +1,16 @@
-# Noor for Android 0.5.0
+# Noor for Android 0.6.0
 
-[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/39118987581/artifacts/12133322646)
+APK download: latest successful Actions build.
 
-Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, four Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
+Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
-This update shows start–end ranges for all five prayers in 12-hour AM/PM format. Fajr ends at sunrise; Dhuhr, Asr and Maghrib end at the next prayer; Isha ends at the following day’s Fajr, explicitly marked next day. The next date is fetched for whichever timetable date you select. Missing next-day data is shown as unavailable. Preferred and necessary periods differ by school; these are display intervals.
+This update fixes alarm playback: phone vibrate/silent modes suppress audio, Quiet is reduced and reapplied on preference changes, and only previews accept a volume override. Test alarms follow the current (or next) prayer’s sound preference. Leaving the full-screen alarm stops playback; volume keys stop it through activity handling and a media session; screen-off events stop playback, with subsequent screen-on also handled after the initial wake-up grace period. Notification dismissal has a Stop intent. System alarm volume is never raised or restored by Noor. No new controls were added.
 
-Prayer-start notifications are now scheduled for every prayer, including Quiet and Silent, even without a downloaded adhan. Visual reminders use their own notification category; the optional adhan service keeps its separate Stop action and popup. Enable prayer reminders in Alarms and allow Android notifications. Silent never starts playback; Quiet keeps its 20% level. Notification delivery still follows Android permission and notification-category settings.
+The widget redesign is pending access to the supplied reference image; the existing adaptive widget is preserved in this build.
+
+The timetable shows start–end ranges for all five prayers in 12-hour AM/PM format. Fajr ends at sunrise; Dhuhr, Asr and Maghrib end at the next prayer; Isha ends at the following day’s Fajr, explicitly marked next day. The next date is fetched for whichever timetable date you select. Missing next-day data is shown as unavailable. Preferred and necessary periods differ by school; these are display intervals.
+
+Prayer-start notifications are now scheduled for every prayer, including Quiet and Silent, even without a downloaded adhan. Visual reminders use their own notification category; the optional adhan service keeps its separate Stop action and popup. Enable prayer reminders in Alarms and allow Android notifications. Silent never starts playback; Quiet now uses a lower player gain. Notification delivery still follows Android permission and notification-category settings.
 
 The prayer timetable remains MWL with standard 1× Asr. Restricted-period margins are separately configured nafl precautions, not an MWL-issued timetable or certified fiqh boundaries. Defaults: 20 minutes after sunrise, 10 before Dhuhr, 20 before sunset. Match these estimates to trusted local guidance. Shafi’i is the default guidance school, with no noon reminder on Fridays; Hanbali includes noon; Maliki omits noon. After-Fajr/Asr reminders activate only when those salah are checked as completed. Exceptions differ by school; an inactive reminder is not a ruling that prayer is permitted.
 
@@ -39,7 +43,7 @@ In Settings, then Adhans and Alarms:
 5. Enable prayer reminders. Select the muezzin and Loud, Quiet or Silent separately for each prayer.
 6. Set the device's **alarm volume** to an audible level and run Test alarm in 15 seconds with the screen locked.
 
-Loud uses the full available alarm-stream volume; Quiet uses 20%; Silent plays no sound and still schedules a visual reminder. The app does not override system volume, Do Not Disturb, or route sound around connected Bluetooth devices. The closest upcoming prayer alarm may appear in Android's system alarm indicator.
+Loud uses the full available alarm-stream volume; Quiet uses reduced player gain; Silent plays no sound and still schedules a visual reminder. The app does not override system volume, Do Not Disturb, or route sound around connected Bluetooth devices. The closest upcoming prayer alarm may appear in Android's system alarm indicator.
 
 ## Implemented behavior
 
@@ -57,7 +61,7 @@ The app must be opened and set up once on each device. After reboot, unlock the 
 
 ## Required validation before relying on it
 
-- Completed: Android compile and lint, JavaScript syntax, 11 countdown boundary checks (synthetic fixtures), and four Android 15 emulator instrumentation tests covering navigation, 12-hour timetable ranges, widget layouts, actual background alarm delivery, the Stop action, and Silent prayer notifications without downloaded audio. Samsung launcher widget placement and notification behavior still require testing on physical devices.
+- Completed: Android compile and lint, JavaScript syntax, 11 countdown boundary checks (synthetic fixtures), and six Android 15 emulator instrumentation tests covering navigation, 12-hour timetable ranges, widget layouts, actual background alarm delivery, the Stop action, and Silent prayer notifications without downloaded audio. Samsung launcher widget placement and notification behavior still require testing on physical devices.
 - Compare October, midsummer and DST-transition dates with the AlAdhan MWL endpoint using the same coordinates, rule and timezone.
 - Test all voices offline; check Loud, Quiet and Silent independently.
 - Run the 15-second test with app closed, screen locked, Doze enabled, and airplane mode active after downloading.
