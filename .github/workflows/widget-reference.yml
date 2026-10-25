@@ -1,0 +1,28 @@
+name: Inspect public widget reference
+on:
+  push:
+    branches: [widget-reference-oct25]
+permissions:
+  contents: read
+  statuses: write
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Retrieve reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, urllib.request, json, base64
+          repo=os.environ['GITHUB_REPOSITORY']
+          target='https://github.com/'+repo+'/actions/runs/'+os.environ['GITHUB_RUN_ID']
+          request=urllib.request.Request('https://api.github.com/repos/'+repo+'/statuses/'+os.environ['GITHUB_SHA'],data=json.dumps({'state':'pending','context':'Widget reference','target_url':target}).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'},method='POST')
+          urllib.request.urlopen(request).read()
+          url='https://c.nothing.tech/screenshots/CwyNHb7MyAJ0Kw52r1kkJ.png'
+          data=urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=30).read()
+          if len(data)>2000000: raise ValueError('Reference exceeds expected size')
+          encoded=base64.b64encode(data).decode()
+          for i in range(0,len(encoded),1000): print('NOOR_REFERENCE:'+str(i//1000)+':'+encoded[i:i+1000])
+          print('REFERENCE_BYTES',len(data))
+          PY
