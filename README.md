@@ -6,7 +6,7 @@ Validated: Android build and lint, JavaScript syntax, current-waqt, timetable in
 
 This update fixes alarm playback: phone vibrate/silent modes suppress audio, Quiet is reduced and reapplied on preference changes, and only previews accept a volume override. Test alarms follow the current (or next) prayer’s sound preference. Leaving the full-screen alarm stops playback; volume keys stop it through activity handling and a media session; screen-off events stop playback, with subsequent screen-on also handled after the initial wake-up grace period. Notification dismissal has a Stop intent. System alarm volume is never raised or restored by Noor. No new controls were added.
 
-The widget redesign is pending access to the supplied reference image; the existing adaptive widget is preserved in this build.
+The widget now follows the supplied Nothing-style reference: charcoal rounded card, native dot-matrix lettering, red next-prayer panel, live remaining minutes, current-prayer marker and six-row timetable. It displays Tallinn and the Gregorian/Hijri date, with cached AlAdhan Midnight when available. The reference-style widget uses 24-hour start times; the app timetable remains 12-hour AM/PM. Narrow placements adapt to a compact layout. It is drawn at each widget size, not a stretched screenshot, and uses minute/boundary refreshes. No new settings were added.
 
 The timetable shows start–end ranges for all five prayers in 12-hour AM/PM format. Fajr ends at sunrise; Dhuhr, Asr and Maghrib end at the next prayer; Isha ends at the following day’s Fajr, explicitly marked next day. The next date is fetched for whichever timetable date you select. Missing next-day data is shown as unavailable. Preferred and necessary periods differ by school; these are display intervals.
 
@@ -14,7 +14,7 @@ Prayer-start notifications are now scheduled for every prayer, including Quiet a
 
 The prayer timetable remains MWL with standard 1× Asr. Restricted-period margins are separately configured nafl precautions, not an MWL-issued timetable or certified fiqh boundaries. Defaults: 20 minutes after sunrise, 10 before Dhuhr, 20 before sunset. Match these estimates to trusted local guidance. Shafi’i is the default guidance school, with no noon reminder on Fridays; Hanbali includes noon; Maliki omits noon. After-Fajr/Asr reminders activate only when those salah are checked as completed. Exceptions differ by school; an inactive reminder is not a ruling that prayer is permitted.
 
-The widget defaults to 3×1 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
+The widget defaults to 4×2 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
 
 Install over 0.3.0 or 0.4.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
 
