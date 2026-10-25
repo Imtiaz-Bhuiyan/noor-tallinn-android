@@ -1,6 +1,6 @@
 # Noor for Android 0.6.0
 
-APK download: latest successful Actions build.
+[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/40227282183/artifacts/12611509636)
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
@@ -16,7 +16,7 @@ The prayer timetable remains MWL with standard 1× Asr. Restricted-period margin
 
 The widget defaults to 4×2 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
 
-Install over 0.3.0 or 0.4.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
+Install over 0.3.0, 0.4.0 or 0.5.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
 
 Sources: https://aladhan.com/calculation-methods ; https://www.dar-alifta.org/en/fatwa/details/4052/disliked-prayer-times ; https://sunnah.com/muslim:831 ; https://sunnah.com/bukhari:586 ; https://seekersguidance.org/answers/guidance-answers/in-shafii-fiqh-are-there-any-forbidden-times-for-tahiyyat-al-masjid/
 
@@ -82,3 +82,5 @@ Recordings are downloaded from AlAdhan and Ayouby for personal playback, not red
 
 
 Sources for new features: https://developer.android.com/develop/ui/views/appwidgets/overview ; https://developer.android.com/develop/ui/views/notifications/time-sensitive ; https://www.ayouby.com/multimedia/call-to-prayer/athan-al-qari-abdul-basit-abdus-samad-egypt/
+
+Widget visual reference supplied by the user: https://c.nothing.tech/screenshots/CwyNHb7MyAJ0Kw52r1kkJ.png . The native render was inspected at compact, standard, tall and wide sizes. Remove/re-add the widget once to request the new 4×2 default; existing placements can be resized. The Android 15 emulator passed all six instrumentation tests, including live sound preferences, vibrate suppression, volume-key silencing and screen-off silencing. Samsung-specific physical-device behaviour still needs checking on the device.
