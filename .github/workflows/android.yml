@@ -74,13 +74,6 @@ jobs:
           if-no-files-found: error
           retention-days: 90
           include-hidden-files: true
-      - name: Archive UI and widget renders
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: noor-ui-proof
-          path: ui-proof/
-          if-no-files-found: ignore
       - name: Archive lint report
         if: always()
         uses: actions/upload-artifact@v4

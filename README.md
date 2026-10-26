@@ -1,6 +1,6 @@
 # Noor for Android 0.7.0
 
-APK download: latest successful Actions build.
+[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/40299333214/artifacts/12640450577)
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
@@ -86,3 +86,5 @@ Recordings are downloaded from AlAdhan and Ayouby for personal playback, not red
 Sources for new features: https://developer.android.com/develop/ui/views/appwidgets/overview ; https://developer.android.com/develop/ui/views/notifications/time-sensitive ; https://www.ayouby.com/multimedia/call-to-prayer/athan-al-qari-abdul-basit-abdus-samad-egypt/
 
 Widget visual reference supplied by the user: https://c.nothing.tech/screenshots/CwyNHb7MyAJ0Kw52r1kkJ.png . The native render was inspected at compact, standard, tall and wide sizes. Remove/re-add the widget once to request the new 4×2 default; existing placements can be resized. The Android 15 emulator passed all six instrumentation tests, including live sound preferences, vibrate suppression, volume-key silencing and screen-off silencing. Samsung-specific physical-device behaviour still needs checking on the device.
+
+Noor 0.7 validation: all six Android 15 emulator instrumentation tests passed, including dot-matrix rendering, live 12-hour timetable ranges, saved salah checkmarks, voice selection and per-prayer sound settings, phone/tablet overflow checks, native alarm Stop, vibrate/quiet policy and hardware silencing. The phone WebView render was visually inspected. The APK uses the same signing identity as 0.6.0 and installs as an update.
