@@ -38,12 +38,19 @@ public class NoorDeviceTest {
             assertEquals("true",js(a,"document.querySelectorAll('.restriction-row').length===3 && !!document.querySelector('#restrictionLive')"));
             assertEquals("true",js(a,"document.querySelectorAll('.prayer-time-range time').length===10 && [...document.querySelectorAll('.prayer-time-range time')].every(t=>/\\d{1,2}:\\d{2} [AP]M/.test(t.textContent)) && document.querySelector('.prayer-row:last-child small').textContent==='next day'"));
             assertEquals("true",js(a,"document.querySelector('#prayerRows').scrollWidth<=document.querySelector('#prayerRows').clientWidth"));
+            assertEquals("true",js(a,"!!document.querySelector('#countdown svg') && document.querySelector('#nextName').textContent==='Fajr' && getComputedStyle(document.body).backgroundColor==='rgb(16, 16, 16)'"));
+            js(a,"document.querySelector('[data-prayer=Fajr]').click()");assertEquals("true",js(a,"JSON.parse(NoorAndroid.get('noor-history'))[today()].Fajr===history[today()].Fajr"));
+            capturePage(a,"home-phone",true);
             js(a,"location.hash='adhan'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-adhan').hidden && document.querySelector('#page-home').hidden && document.querySelectorAll('.voice').length===7"));
+            js(a,"document.querySelector('#a1').click()");assertEquals("a1",Store.voice(context));js(a,"document.querySelector('#a9').click()");capturePage(a,"adhan-phone",false);
             js(a,"location.hash='alarms'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-alarms').hidden && document.querySelectorAll('[data-mode]').length===5"));
+            assertEquals("true",js(a,"document.querySelectorAll('[data-mode-value]').length===15"));js(a,"document.querySelector('[data-mode-prayer=Fajr][data-mode-value=quiet]').click()");assertEquals("quiet",Store.mode(context,"Fajr"));assertEquals("true",js(a,"document.querySelector('[data-alarm=Fajr]').textContent==='Quiet'"));capturePage(a,"alarms-phone",false);
             js(a,"location.hash='settings'");Thread.sleep(300);assertEquals("true",js(a,"!document.querySelector('#page-settings').hidden && !!document.querySelector('#pinWidget') && !!document.querySelector('#grantPopup')"));
             js(a,"document.querySelector('#restrictionSchool').value='maliki';document.querySelector('#restrictionSchool').dispatchEvent(new Event('change'))");assertEquals("true",js(a,"document.querySelectorAll('.restriction-row').length===2"));
+            capturePage(a,"settings-phone",false);
             assertEquals("Fajr",Waqt.current(context).name);assertTrue(Waqt.current(context).percent()>40);
             inst.runOnMainSync(()->{View widget=View.inflate(context,R.layout.waqt_widget,null);assertNotNull(widget.findViewById(R.id.widget_face));});
+            js(a,"location.hash='home'");Thread.sleep(250);WebView web=(WebView)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);float density=context.getResources().getDisplayMetrics().density;inst.runOnMainSync(()->{ViewGroup.LayoutParams lp=web.getLayoutParams();lp.width=Math.round(1100*density);lp.height=Math.round(1450*density);web.setLayoutParams(lp);});Thread.sleep(700);assertEquals("true",js(a,"innerWidth>=1000 && document.documentElement.scrollWidth<=innerWidth+1 && getComputedStyle(document.querySelector('.dashboard')).gridTemplateColumns.split(' ').length===2"));capturePage(a,"home-tablet",false);
         } finally {inst.runOnMainSync(a::finish);}
     }
     @Test public void responsiveRemoteViewsAndCautionBoundaries() throws Exception {
@@ -59,8 +66,18 @@ public class NoorDeviceTest {
         }
         Configuration cfg=new Configuration(context.getResources().getConfiguration());cfg.densityDpi=160;cfg.fontScale=1.3f;Context large=new ContextThemeWrapper(context.createConfigurationContext(cfg),android.R.style.Theme_Material_NoActionBar);for(int[] size:sizes){View widget=WaqtWidget.views(large,Waqt.current(context),size[0],size[1]).apply(large,new FrameLayout(large));widget.measure(View.MeasureSpec.makeMeasureSpec(size[0],View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(size[1],View.MeasureSpec.EXACTLY));widget.layout(0,0,size[0],size[1]);assertBounds(widget,0,0,size[0],size[1]);}
         });
-        ByteArrayOutputStream out=new ByteArrayOutputStream();preview.compress(Bitmap.CompressFormat.PNG,100,out);String encoded=Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);int count=(encoded.length()+999)/1000;for(int i=0;i<count;i++)System.out.println("NOOR_WIDGET_PREVIEW:"+i+":"+count+":"+encoded.substring(i*1000,Math.min(encoded.length(),(i+1)*1000)));preview.recycle();
+        saveProof(preview,"widget-layouts");preview.recycle();
     }
+
+    private void saveProof(Bitmap image,String name) throws Exception {File directory=context.getExternalFilesDir("ui-proof");assertNotNull(directory);assertTrue(directory.isDirectory()||directory.mkdirs());try(FileOutputStream out=new FileOutputStream(new File(directory,name+".png"))){image.compress(Bitmap.CompressFormat.PNG,100,out);}}
+    private void capturePage(MainActivity a,String name,boolean emit) throws Exception {
+        assertEquals("No page should overflow horizontally", "true", js(a,"document.documentElement.scrollWidth<=innerWidth+1"));
+        Bitmap[] captured={null};inst.runOnMainSync(()->{WebView web=(WebView)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);int width=Math.min(1200,web.getWidth());float scale=width/(float)web.getWidth();Bitmap image=Bitmap.createBitmap(width,Math.max(1,Math.round(web.getHeight()*scale)),Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(image);canvas.scale(scale,scale);web.draw(canvas);captured[0]=image;});
+        saveProof(captured[0],name);
+        if(emit){int width=360,height=Math.round(captured[0].getHeight()*width/(float)captured[0].getWidth());Bitmap small=Bitmap.createScaledBitmap(captured[0],width,height,true);ByteArrayOutputStream bytes=new ByteArrayOutputStream();small.compress(Bitmap.CompressFormat.PNG,100,bytes);String encoded=Base64.encodeToString(bytes.toByteArray(),Base64.NO_WRAP);int count=(encoded.length()+999)/1000;for(int i=0;i<count;i++){System.out.println("NOOR_UI_PREVIEW:"+i+":"+count+":"+encoded.substring(i*1000,Math.min(encoded.length(),(i+1)*1000)));Thread.sleep(20);}small.recycle();}
+        captured[0].recycle();
+    }
+
     private void assertBounds(View v,int x,int y,int width,int height){if(v.getVisibility()!=View.VISIBLE)return;if(v instanceof TextView){assertTrue("Text must fit widget horizontally",x+v.getWidth()<=width+1);assertTrue("Text must fit widget vertically",y+v.getHeight()<=height+1);}if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){View child=g.getChildAt(i);assertBounds(child,x+child.getLeft(),y+child.getTop(),width,height);}}}
     @Test public void backgroundAlarmAndStopScreen() throws Exception {
         seed();assertTrue(Scheduler.permitted(context));

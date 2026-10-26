@@ -1,10 +1,12 @@
-# Noor for Android 0.6.0
+# Noor for Android 0.7.0
 
-[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/40227282183/artifacts/12611509636)
+APK download: latest successful Actions build.
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
-This update fixes alarm playback: phone vibrate/silent modes suppress audio, Quiet is reduced and reapplied on preference changes, and only previews accept a volume override. Test alarms follow the current (or next) prayer’s sound preference. Leaving the full-screen alarm stops playback; volume keys stop it through activity handling and a media session; screen-off events stop playback, with subsequent screen-on also handled after the initial wake-up grace period. Notification dismissal has a Stop intent. System alarm volume is never raised or restored by Noor. No new controls were added.
+This update applies the approved charcoal, red and white dot-matrix UI to Home, Adhans, Alarms and Settings, plus the native full-screen alarm. All lettering is bundled offline; the actual timetable, history, restrictions, muezzin recordings, per-prayer sound modes, downloads, permissions, exports and restore remain connected to the existing implementation. There is no sample timetable or simulated alarm state in the installed UI.
+
+The retained alarm fixes: phone vibrate/silent modes suppress audio, Quiet is reduced and reapplied on preference changes, and only previews accept a volume override. Test alarms follow the current (or next) prayer’s sound preference. Leaving the full-screen alarm stops playback; volume keys stop it through activity handling and a media session; screen-off events stop playback, with subsequent screen-on also handled after the initial wake-up grace period. Notification dismissal has a Stop intent. System alarm volume is never raised or restored by Noor. No new controls were added.
 
 The widget now follows the supplied Nothing-style reference: charcoal rounded card, native dot-matrix lettering, red next-prayer panel, live remaining minutes, current-prayer marker and six-row timetable. It displays Tallinn and the Gregorian/Hijri date, with cached AlAdhan Midnight when available. The reference-style widget uses 24-hour start times; the app timetable remains 12-hour AM/PM. Narrow placements adapt to a compact layout. It is drawn at each widget size, not a stretched screenshot, and uses minute/boundary refreshes. No new settings were added.
 
@@ -16,7 +18,7 @@ The prayer timetable remains MWL with standard 1× Asr. Restricted-period margin
 
 The widget defaults to 4×2 launcher cells, can shrink to 130×64dp (subject to launcher grid) and expand in both directions. Large layouts add the five prayer times; Android 12+ receives exact layouts for the sizes advertised by the launcher, with a fallback for older/other launchers. Existing placements keep their current size; remove/re-add once for the new default, or long-press and drag the resize handles.
 
-Install over 0.3.0, 0.4.0 or 0.5.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
+Install over 0.3.0, 0.4.0, 0.5.0 or 0.6.0 to retain history and downloaded data; the private development signing key is restored from the previous build artifact. Back up history before updates as usual.
 
 Sources: https://aladhan.com/calculation-methods ; https://www.dar-alifta.org/en/fatwa/details/4052/disliked-prayer-times ; https://sunnah.com/muslim:831 ; https://sunnah.com/bukhari:586 ; https://seekersguidance.org/answers/guidance-answers/in-shafii-fiqh-are-there-any-forbidden-times-for-tahiyyat-al-masjid/
 
