@@ -1,6 +1,6 @@
 # Noor for Android 0.7.1
 
-APK download: latest successful Actions build.
+[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/46719273441/artifacts/15525203723)
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
@@ -90,3 +90,5 @@ Sources for new features: https://developer.android.com/develop/ui/views/appwidg
 Widget visual reference supplied by the user: https://c.nothing.tech/screenshots/CwyNHb7MyAJ0Kw52r1kkJ.png . The native render was inspected at compact, standard, tall and wide sizes. Remove/re-add the widget once to request the new 4×2 default; existing placements can be resized. The Android 15 emulator passed all six instrumentation tests, including live sound preferences, vibrate suppression, volume-key silencing and screen-off silencing. Samsung-specific physical-device behaviour still needs checking on the device.
 
 Noor 0.7 validation: all six Android 15 emulator instrumentation tests passed, including dot-matrix rendering, live 12-hour timetable ranges, saved salah checkmarks, voice selection and per-prayer sound settings, phone/tablet overflow checks, native alarm Stop, vibrate/quiet policy and hardware silencing. The phone WebView render was visually inspected. The APK uses the same signing identity as 0.6.0 and installs as an update.
+
+Noor 0.7.1 validation: Android build, lint, JavaScript checks and all six Android 15 emulator tests passed. The updated background alarm test schedules the alarm while the display is asleep, requires AlarmActivity to become resumed automatically without a manual activity launch, checks the full-screen notification intent and that playback continues after wake-up, then stops the adhan through the actual button. Existing quiet/vibrate, hardware-button and silent-reminder tests also pass. The first CI attempt could not boot its emulator because the runner lacked disk space; the workflow now frees unused .NET SDK space on the temporary runner before starting Android. Signing identity is preserved for update installation over 0.7.0.
