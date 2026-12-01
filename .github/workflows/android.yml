@@ -40,6 +40,11 @@ jobs:
       - run: node --check app/src/main/assets/app.js
       - run: node --check app/src/main/assets/matrix.js
       - run: gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - name: Free disk space for Android emulator
+        if: "!contains(github.event.head_commit.message, '[signing-only]')"
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          df -h /
       - name: Enable emulator acceleration
         if: "!contains(github.event.head_commit.message, '[signing-only]')"
         run: |
