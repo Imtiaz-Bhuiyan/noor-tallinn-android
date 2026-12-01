@@ -20,23 +20,22 @@ public class AdhanService extends Service {
     private String activePrayer;
     private boolean preview,registered;
     private float requestedGain;
-    private long started;
     private int alarmVolume,musicVolume;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable timeout=this::silence;
     private final SharedPreferences.OnSharedPreferenceChangeListener preferences=(p,key)->{if("noor-prefs".equals(key))handler.post(this::applyPolicy);};
-    private final BroadcastReceiver controls=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){String action=i.getAction();if(AudioManager.RINGER_MODE_CHANGED_ACTION.equals(action)){applyPolicy();return;}if(preview)return;if(Intent.ACTION_SCREEN_ON.equals(action)&&SystemClock.elapsedRealtime()-started<2500)return;silence();}};
+    private final BroadcastReceiver controls=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){String action=i.getAction();if(AudioManager.RINGER_MODE_CHANGED_ACTION.equals(action)){applyPolicy();return;}if(preview)return;silence();}};
     private final ContentObserver volumeChanges=new ContentObserver(new Handler(Looper.getMainLooper())){@Override public void onChange(boolean self){if(preview||manager==null)return;int a=manager.getStreamVolume(AudioManager.STREAM_ALARM),m=manager.getStreamVolume(AudioManager.STREAM_MUSIC);if(a!=alarmVolume||m!=musicVolume)silence();}};
-    @Override public void onCreate(){super.onCreate();Store.prefs(this).registerOnSharedPreferenceChangeListener(preferences);IntentFilter filter=new IntentFilter();filter.addAction(Intent.ACTION_SCREEN_OFF);filter.addAction(Intent.ACTION_SCREEN_ON);filter.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);filter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);if(Build.VERSION.SDK_INT>=33)registerReceiver(controls,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(controls,filter);registered=true;getContentResolver().registerContentObserver(Settings.System.CONTENT_URI,true,volumeChanges);}
+    @Override public void onCreate(){super.onCreate();Store.prefs(this).registerOnSharedPreferenceChangeListener(preferences);IntentFilter filter=new IntentFilter();filter.addAction(Intent.ACTION_SCREEN_OFF);filter.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);filter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);if(Build.VERSION.SDK_INT>=33)registerReceiver(controls,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(controls,filter);registered=true;getContentResolver().registerContentObserver(Settings.System.CONTENT_URI,true,volumeChanges);}
     @Override public IBinder onBind(Intent i){return null;}
     private void enterForeground(){NotificationManager nm=getSystemService(NotificationManager.class);NotificationChannel ch=new NotificationChannel("adhan-control","Adhan playback",NotificationManager.IMPORTANCE_LOW);ch.setSound(null,null);nm.createNotificationChannel(ch);Notification n=new Notification.Builder(this,"adhan-control").setSmallIcon(R.drawable.ic_noor).setContentTitle("Noor").setContentText("Preparing prayer audio").setOngoing(true).build();if(Build.VERSION.SDK_INT>=29)startForeground(7,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(7,n);}
     @Override public int onStartCommand(Intent i,int flags,int startId){
-        enterForeground();
-        if(i==null||"STOP".equals(i.getAction())){silence();return START_NOT_STICKY;}
-        String prayer=i.getStringExtra("prayer");if(prayer==null){silence();return START_NOT_STICKY;}
-        release();activePrayer=prayer;preview="Preview".equals(prayer);requestedGain=preview?i.getFloatExtra("volume",.7f):0;started=SystemClock.elapsedRealtime();
+        if(i==null||"STOP".equals(i.getAction())){enterForeground();silence();return START_NOT_STICKY;}
+        String prayer=i.getStringExtra("prayer");if(prayer==null){enterForeground();silence();return START_NOT_STICKY;}
+        boolean replacingPlayer=player!=null;
+        release();activePrayer=prayer;preview="Preview".equals(prayer);requestedGain=preview?i.getFloatExtra("volume",.7f):0;
         float gain=AudioPolicy.gain(this,prayer,preview,requestedGain);
-        if(gain<=0){silence();return START_NOT_STICKY;}
+        if(gain<=0){enterForeground();silence();return START_NOT_STICKY;}
         running=true;Waqt window=Waqt.current(this);long end=window==null?0:window.end;
         NotificationManager nm=getSystemService(NotificationManager.class);
         String channelId=preview?"adhan-preview":"prayer-alarms-v4";
@@ -48,7 +47,11 @@ public class AdhanService extends Service {
         PendingIntent open=PendingIntent.getActivity(this,preview?0:70,screen,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT,options);
         String detail=end>0?"Time remaining · until "+Waqt.clock(end):"Tap to view prayer alarm";
         Notification.Builder builder=new Notification.Builder(this,channelId).setSmallIcon(R.drawable.ic_noor).setContentTitle(prayer.toUpperCase(java.util.Locale.ROOT)).setContentText(preview?"Adhan preview":detail).setStyle(new Notification.BigTextStyle().bigText(detail+"\nTap Stop to silence the adhan")).setContentIntent(open).setDeleteIntent(stop).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause,"Stop adhan",stop).build());
+        if(Build.VERSION.SDK_INT>=31)builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         if(!preview){builder.setFullScreenIntent(open,true);if(end>System.currentTimeMillis())builder.setWhen(end).setUsesChronometer(true).setChronometerCountDown(true);}
+        // The first visible notification must already contain the full-screen intent.
+        // Updating the old low-importance preparation notification can miss popup delivery.
+        if(replacingPlayer&&!preview)stopForeground(STOP_FOREGROUND_REMOVE);
         if(Build.VERSION.SDK_INT>=29)startForeground(7,builder.build(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(7,builder.build());
         try{
             AudioAttributes attributes=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();

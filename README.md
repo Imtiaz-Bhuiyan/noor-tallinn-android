@@ -1,10 +1,12 @@
-# Noor for Android 0.7.0
+# Noor for Android 0.7.1
 
-[Download APK ZIP](https://github.com/Imtiaz-Bhuiyan/noor-tallinn-android/actions/runs/40299333214/artifacts/12640450577)
+APK download: latest successful Actions build.
 
 Validated: Android build and lint, JavaScript syntax, current-waqt, timetable interval, 12-hour formatting, DST and restriction boundary tests, six Android 15 device tests, and native widget renders at five sizes with normal and 130% font scale. Render fixture times are synthetic.
 
-This update applies the approved charcoal, red and white dot-matrix UI to Home, Adhans, Alarms and Settings, plus the native full-screen alarm. All lettering is bundled offline; the actual timetable, history, restrictions, muezzin recordings, per-prayer sound modes, downloads, permissions, exports and restore remain connected to the existing implementation. There is no sample timetable or simulated alarm state in the installed UI.
+This patch restores popup delivery by posting the full-screen alarm notification as the initial foreground notification, requesting immediate visibility, and removing screen-on cancellation that could dismiss a delayed automatic popup. Screen-off, volume buttons, Stop and dismissal still silence the adhan. Silent reminders and audio gain policies are retained. The background-alarm test now locks the display and requires Android to open the alarm activity automatically, without starting it from the test.
+
+The UI update applies the approved charcoal, red and white dot-matrix UI to Home, Adhans, Alarms and Settings, plus the native full-screen alarm. All lettering is bundled offline; the actual timetable, history, restrictions, muezzin recordings, per-prayer sound modes, downloads, permissions, exports and restore remain connected to the existing implementation. There is no sample timetable or simulated alarm state in the installed UI.
 
 The retained alarm fixes: phone vibrate/silent modes suppress audio, Quiet is reduced and reapplied on preference changes, and only previews accept a volume override. Test alarms follow the current (or next) prayer’s sound preference. Leaving the full-screen alarm stops playback; volume keys stop it through activity handling and a media session; screen-off events stop playback, with subsequent screen-on also handled after the initial wake-up grace period. Notification dismissal has a Stop intent. System alarm volume is never raised or restored by Noor. No new controls were added.
 

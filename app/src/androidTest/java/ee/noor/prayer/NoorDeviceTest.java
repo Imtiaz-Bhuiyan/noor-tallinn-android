@@ -79,13 +79,28 @@ public class NoorDeviceTest {
     }
 
     private void assertBounds(View v,int x,int y,int width,int height){if(v.getVisibility()!=View.VISIBLE)return;if(v instanceof TextView){assertTrue("Text must fit widget horizontally",x+v.getWidth()<=width+1);assertTrue("Text must fit widget vertically",y+v.getHeight()<=height+1);}if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount();i++){View child=g.getChildAt(i);assertBounds(child,x+child.getLeft(),y+child.getTop(),width,height);}}}
+    private void shell(String command) throws Exception {try(ParcelFileDescriptor.AutoCloseInputStream out=new ParcelFileDescriptor.AutoCloseInputStream(inst.getUiAutomation().executeShellCommand(command))){byte[] buffer=new byte[1024];while(out.read(buffer)!=-1){}}}
+    private AlarmActivity resumedAlarm(){AlarmActivity[] alarm={null};inst.runOnMainSync(()->{for(Activity activity:androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED))if(activity instanceof AlarmActivity)alarm[0]=(AlarmActivity)activity;});return alarm[0];}
     @Test public void backgroundAlarmAndStopScreen() throws Exception {
-        seed();assertTrue(Scheduler.permitted(context));
-        seedAudio();
-        Scheduler.test(context);long deadline=System.currentTimeMillis()+22000;while(!AdhanService.running&&System.currentTimeMillis()<deadline)Thread.sleep(250);assertTrue("Exact background alarm must start media service",AdhanService.running);
-        AlarmActivity a=(AlarmActivity)inst.startActivitySync(new Intent(context,AlarmActivity.class).putExtra("prayer","Fajr").putExtra("end",Waqt.current(context).end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        inst.runOnMainSync(()->{View root=a.findViewById(android.R.id.content);assertNotNull(findText(root,"Fajr"));Button stop=(Button)findText(root,"Stop adhan");assertNotNull(stop);stop.performClick();});
-        long stopDeadline=System.currentTimeMillis()+5000;while(AdhanService.running&&System.currentTimeMillis()<stopDeadline)Thread.sleep(100);assertFalse("Stop action must release the service",AdhanService.running);
+        seed();seedAudio();assertTrue(Scheduler.permitted(context));
+        NotificationManager manager=context.getSystemService(NotificationManager.class);
+        if(Build.VERSION.SDK_INT>=34)assertTrue("Full-screen alarm access must be granted by test setup",manager.canUseFullScreenIntent());
+        android.media.AudioManager audio=context.getSystemService(android.media.AudioManager.class);int original=audio.getRingerMode();audio.setRingerMode(android.media.AudioManager.RINGER_MODE_NORMAL);
+        try {
+            shell("input keyevent KEYCODE_SLEEP");long sleepLimit=System.currentTimeMillis()+5000;while(context.getSystemService(PowerManager.class).isInteractive()&&System.currentTimeMillis()<sleepLimit)Thread.sleep(100);
+            assertFalse("Device must be asleep before the scheduled alarm",context.getSystemService(PowerManager.class).isInteractive());
+            Scheduler.test(context);long deadline=System.currentTimeMillis()+30000;AlarmActivity alarm=null;
+            while(System.currentTimeMillis()<deadline&&alarm==null){alarm=resumedAlarm();if(alarm==null)Thread.sleep(200);}
+            assertNotNull("Android must open the scheduled full-screen alarm automatically; the test never starts AlarmActivity",alarm);
+            assertTrue("Automatic popup must retain audio playback",AdhanService.running);
+            Notification alert=null;for(android.service.notification.StatusBarNotification n:manager.getActiveNotifications())if(n.getId()==7)alert=n.getNotification();assertNotNull(alert);assertNotNull("Initial alarm notification must carry the full-screen intent",alert.fullScreenIntent);assertEquals("prayer-alarms-v4",alert.getChannelId());
+            // Waking the display for the popup must not silence or close it.
+            Thread.sleep(3200);assertNotNull("Popup remains available after the display wakes",resumedAlarm());assertTrue(AdhanService.running);
+            AlarmActivity visible=alarm;inst.runOnMainSync(()->{View root=visible.findViewById(android.R.id.content);assertNotNull(findText(root,"Test"));Button stop=(Button)findText(root,"Stop adhan");assertNotNull(stop);stop.performClick();});waitStopped();
+        } finally {
+            PendingIntent pending=PendingIntent.getBroadcast(context,99,new Intent(context,AlarmReceiver.class).setAction("ee.noor.TEST"),PendingIntent.FLAG_NO_CREATE|PendingIntent.FLAG_IMMUTABLE);if(pending!=null)context.getSystemService(AlarmManager.class).cancel(pending);
+            context.stopService(new Intent(context,AdhanService.class));shell("input keyevent KEYCODE_WAKEUP");shell("wm dismiss-keyguard");audio.setRingerMode(original);
+        }
     }
     private View findText(View v,String text){if(v instanceof TextView&&text.contentEquals(((TextView)v).getText()))return v;if(v instanceof ViewGroup){ViewGroup g=(ViewGroup)v;for(int k=0;k<g.getChildCount();k++){View found=findText(g.getChildAt(k),text);if(found!=null)return found;}}return null;}
     @Test public void silentPrayerStillNotifiesWithoutAudio() throws Exception {
